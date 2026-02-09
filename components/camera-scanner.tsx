@@ -39,6 +39,8 @@ interface SearchResult {
   matchedCell: string
   rowData: string[]
   checked: boolean
+  quantity: number
+  variant: string
 }
 
 export function CameraScanner({
@@ -247,6 +249,8 @@ export function CameraScanner({
               matchedCell: cellValue,
               rowData: row,
               checked: existsInAll?.checked ?? false,
+              quantity: existsInAll?.quantity ?? 0,
+              variant: existsInAll?.variant ?? "",
             })
             break
           }
@@ -281,6 +285,24 @@ export function CameraScanner({
     )
   }
 
+  function updateQuantity(resultId: string, quantity: number) {
+    setAllResults((prev) =>
+      prev.map((r) => (r.id === resultId ? { ...r, quantity: Math.max(0, quantity) } : r))
+    )
+    setCurrentResults((prev) =>
+      prev.map((r) => (r.id === resultId ? { ...r, quantity: Math.max(0, quantity) } : r))
+    )
+  }
+
+  function updateVariant(resultId: string, variant: string) {
+    setAllResults((prev) =>
+      prev.map((r) => (r.id === resultId ? { ...r, variant } : r))
+    )
+    setCurrentResults((prev) =>
+      prev.map((r) => (r.id === resultId ? { ...r, variant } : r))
+    )
+  }
+
   function handleManualSearch() {
     if (!manualSearch.trim()) return
     setScannedText(manualSearch.trim())
@@ -298,6 +320,8 @@ export function CameraScanner({
         sheetName: r.sheetName,
         matchedCell: r.matchedCell,
         checked: r.checked,
+        quantity: r.quantity > 0 ? r.quantity : undefined,
+        variant: r.variant ? r.variant : undefined,
       }))
 
       const blob = await generateResultsWorkbook({
@@ -591,6 +615,26 @@ export function CameraScanner({
                         <Square className="h-5 w-5" />
                       )}
                     </button>
+                    <div className="flex shrink-0 gap-2">
+                      <input
+                        type="number"
+                        min="0"
+                        inputMode="numeric"
+                        value={allResults.find((r) => r.id === result.id)?.quantity ?? result.quantity}
+                        onChange={(e) => updateQuantity(result.id, parseInt(e.target.value) || 0)}
+                        placeholder="Qty"
+                        className="h-10 w-16 rounded-lg border border-input bg-card px-2 text-center text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
+                      />
+                      <select
+                        value={allResults.find((r) => r.id === result.id)?.variant ?? result.variant}
+                        onChange={(e) => updateVariant(result.id, e.target.value)}
+                        className="h-10 rounded-lg border border-input bg-card px-2 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
+                      >
+                        <option value="">Var</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                      </select>
+                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground">
                         <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary">
@@ -675,7 +719,7 @@ export function CameraScanner({
             {allResults.map((result) => (
               <div
                 key={result.id}
-                className={`flex items-center gap-3 rounded-lg border p-2.5 transition-colors ${
+                className={`flex items-center gap-2 rounded-lg border p-2.5 transition-colors ${
                   result.checked
                     ? "border-green-500/30 bg-green-500/5"
                     : "border-border bg-card"
@@ -696,6 +740,23 @@ export function CameraScanner({
                     <Square className="h-4 w-4" />
                   )}
                 </button>
+                <input
+                  type="number"
+                  min="0"
+                  inputMode="numeric"
+                  value={result.quantity}
+                  onChange={(e) => updateQuantity(result.id, parseInt(e.target.value) || 0)}
+                  className="h-7 w-12 shrink-0 rounded border border-input bg-card px-1 text-center text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
+                />
+                <select
+                  value={result.variant}
+                  onChange={(e) => updateVariant(result.id, e.target.value)}
+                  className="h-7 shrink-0 rounded border border-input bg-card px-1.5 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20"
+                >
+                  <option value="">Var</option>
+                  <option value="A">A</option>
+                  <option value="B">B</option>
+                </select>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1 text-[10px] font-medium text-muted-foreground">
                     <span>Fila {result.rowNumber}</span>

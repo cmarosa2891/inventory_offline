@@ -11,6 +11,8 @@ export interface ResultEntry {
   sheetName: string
   matchedCell: string
   checked: boolean
+  quantity?: number
+  variant?: string
 }
 
 export function getColumnLetter(colIndex: number): string {
@@ -148,7 +150,7 @@ export async function generateResultsWorkbook({
   // Add detailed results header and rows (no formatting on original rows)
   summarySheet.addRow([""])
   summarySheet.addRow(["RESULTADOS DETALLADOS"])
-  summarySheet.addRow(["FechaHora", "Estado", "Fila", "Columna", "Hoja", "Valor encontrado"])
+  summarySheet.addRow(["FechaHora", "Estado", "Fila", "Columna", "Hoja", "Valor encontrado", "Cantidad", "Variante"])
   for (const r of results) {
     summarySheet.addRow([
       ts,
@@ -157,6 +159,8 @@ export async function generateResultsWorkbook({
       `${getColumnLetter(r.columnIndex)} (${r.columnIndex})`,
       r.sheetName,
       r.matchedCell,
+      r.quantity ?? "",
+      r.variant ?? "",
     ])
   }
 
@@ -168,6 +172,8 @@ export async function generateResultsWorkbook({
     { width: 14 },
     { width: 22 },
     { width: 42 },
+    { width: 10 },
+    { width: 10 },
   ]
 
   // Generate buffer
